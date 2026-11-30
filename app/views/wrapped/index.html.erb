@@ -1,74 +1,97 @@
 <% content_for :title, "Your Stardance Wrapped" %>
 
 <div class="app-layout">
-  <%# Template Dependency: wrapped/slides/* %>
-  <% cache [ current_user, :wrapped ], expires_in: 30.minutes do %>
-    <% slides = @wrapped.slides %>
-
-    <main class="app-layout__main wrapped-page"
-          data-controller="wrapped-slides"
-          data-action="keydown@document->wrapped-slides#navigate
-                       touchstart->wrapped-slides#touchStart:passive
-                       touchend->wrapped-slides#touchEnd:passive
-                       pointerenter->wrapped-slides#pointerEnter
-                       pointerleave->wrapped-slides#pointerLeave
-                       focusin->wrapped-slides#focusIn
-                       focusout->wrapped-slides#focusOut">
-      <header class="wrapped-page__deck-header">
-        <div class="wrapped-page__deck-identity">
-          <p class="wrapped-page__eyebrow">Your all-time Stardance recap</p>
-          <p class="wrapped-page__deck-name">The story so far, @<%= current_user.display_name %></p>
-        </div>
-        <p class="wrapped-page__counter" data-wrapped-slides-target="counter" aria-live="polite">01 / <%= format("%02d", slides.size) %></p>
-      </header>
-
-      <div class="wrapped-page__viewport">
-        <% slides.each.with_index(1) do |slide, number| %>
-          <%= render "wrapped/slides/#{slide}", slide:, number: %>
-        <% end %>
-      </div>
-
-      <nav class="wrapped-page__navigation" aria-label="Stardance Wrapped slideshow navigation">
-        <div class="wrapped-page__nav-button">
-          <%= render ActionButtonComponent.new(
-                text: "Previous",
-                variant: :secondary,
-                size: :small,
-                surface: :dark,
-                type: :button,
-                leading_icon: "icons/right-arrow.svg",
-                disabled: true,
-                class: "wrapped-page__nav-action",
-                data: { wrapped_slides_target: "previous", action: "wrapped-slides#previous" },
-                aria: { label: "Previous slide" }
-              ) %>
-        </div>
-
-        <div class="wrapped-page__dots" role="group" aria-label="Choose a slide">
-          <% slides.each_with_index do |slide, index| %>
-            <%= tag.button type: "button",
-                           class: class_names("wrapped-page__dot", "wrapped-page__dot--active" => index.zero?),
-                           data: { wrapped_slides_target: "dot", wrapped_slides_index_param: index, action: "wrapped-slides#goTo" },
-                           aria: { label: "Go to #{slide.humanize} slide", current: ("step" if index.zero?) } %>
+  <main class="app-layout__main wrapped">
+    <% cache [ current_user, :wrapped ], expires_in: 30.minutes do %>
+      <section class="wrapped__slide wrapped__slide--intro">
+        <p class="wrapped__kicker">All time · @<%= current_user.display_name %></p>
+        <h1 class="wrapped__title">Your Stardance <span class="wrapped__title--italic">wrapped</span></h1>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Stardust earned", value: number_with_delimiter(@wrapped.total_earned) %>
+          <%= render "wrapped/stat", label: "Stardust spent", value: number_with_delimiter(@wrapped.total_spent) %>
+          <% if (rank = @wrapped.leaderboard_rank) %>
+            <%= render "wrapped/stat", label: "Leaderboard rank", value: "##{number_with_delimiter(rank)} of #{number_with_delimiter(@wrapped.leaderboard_size)}" %>
           <% end %>
-        </div>
+        </dl>
+      </section>
 
-        <div class="wrapped-page__nav-button wrapped-page__nav-button--next">
-          <%= render ActionButtonComponent.new(
-                text: "Next",
-                variant: :primary,
-                size: :small,
-                surface: :dark,
-                type: :button,
-                icon: "icons/right-arrow.svg",
-                class: "wrapped-page__nav-action",
-                data: { wrapped_slides_target: "next", action: "wrapped-slides#next" },
-                aria: { label: "Next slide" }
-              ) %>
-        </div>
-      </nav>
-    </main>
-  <% end %>
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Earned</p>
+        <h2 class="wrapped__title">Where your stardust came from</h2>
+        <dl class="wrapped__stats">
+          <% @wrapped.earnings.each do |label, amount| %>
+            <%= render "wrapped/stat", label: label, value: "+#{number_with_delimiter(amount)}" %>
+          <% end %>
+        </dl>
+      </section>
+
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Devlogs</p>
+        <h2 class="wrapped__title">You showed up and built</h2>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Devlogs written", value: number_with_delimiter(@wrapped.devlog_count) %>
+          <%= render "wrapped/stat", label: "Hours logged", value: number_with_precision(@wrapped.devlog_hours, precision: 1) %>
+          <%= render "wrapped/stat", label: "Most time on", value: @wrapped.top_devlog_project&.title || "—" %>
+        </dl>
+      </section>
+
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Ships</p>
+        <h2 class="wrapped__title">What you shipped</h2>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Projects shipped", value: @wrapped.shipped_projects.size %>
+          <%= render "wrapped/stat", label: "Super Stars", value: @wrapped.super_stars %>
+        </dl>
+        <% if @wrapped.shipped_projects.any? %>
+          <table class="space-table">
+            <thead>
+              <tr><th>Project</th><th>Hours</th><th>Stardust</th></tr>
+            </thead>
+            <tbody>
+              <% @wrapped.shipped_projects.each do |project, stardust| %>
+                <tr>
+                  <td><%= link_to project.title, project, class: "wrapped__link" %></td>
+                  <td><%= number_with_precision(project.duration_seconds.to_f / 1.hour, precision: 1) %></td>
+                  <td><%= number_with_delimiter(stardust) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </section>
+
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Streaks</p>
+        <h2 class="wrapped__title">One day at a time</h2>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Current streak", value: pluralize(current_user.current_streak, "day") %>
+          <%= render "wrapped/stat", label: "Longest streak", value: pluralize(current_user.longest_streak, "day") %>
+          <%= render "wrapped/stat", label: "Daily goals hit", value: current_user.streak_activities.completed.count %>
+        </dl>
+      </section>
+
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Shop</p>
+        <h2 class="wrapped__title">The stardust you put back in</h2>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Orders placed", value: @wrapped.orders.size %>
+          <%= render "wrapped/stat", label: "Spent in the shop", value: number_with_delimiter(@wrapped.shop_spent) %>
+          <%= render "wrapped/stat", label: "Biggest purchase", value: @wrapped.biggest_purchase&.shop_item&.name || "—" %>
+        </dl>
+      </section>
+
+      <section class="wrapped__slide">
+        <p class="wrapped__kicker">Community</p>
+        <h2 class="wrapped__title">You made Stardance better</h2>
+        <dl class="wrapped__stats">
+          <%= render "wrapped/stat", label: "Ratings cast", value: number_with_delimiter(current_user.votes.count) %>
+          <%= render "wrapped/stat", label: "Reports filed", value: number_with_delimiter(current_user.reports.count) %>
+          <%= render "wrapped/stat", label: "Achievements", value: current_user.achievements.count %>
+          <%= render "wrapped/stat", label: "Missions completed", value: current_user.completed_mission_ids.size %>
+        </dl>
+      </section>
+    <% end %>
+  </main>
 
   <%= render DiscoverRailComponent.new %>
 </div>

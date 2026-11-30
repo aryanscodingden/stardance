@@ -1,9 +1,0 @@
-<%# locals: (activity:) -%>
-<div class="wrapped-page__activity-scroll">
-  <div class="wrapped-page__activity-graph" aria-hidden="true">
-    <% activity[:days].each do |day| %>
-      <%= tag.span class: class_names("wrapped-page__activity-day", "wrapped-page__activity-day--level-#{day[:level]}", "wrapped-page__activity-day--sticky" => day[:sticky]),
-                   title: [ day[:date].strftime("%b %d, %Y"), distance_of_time_in_words(day[:seconds]), ("Sticky Streak window" if day[:sticky]) ].compact.join(" · ") %>
-    <% end %>
-  </div>
-</div>
