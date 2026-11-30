@@ -1,0 +1,26 @@
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Where those devlogs went" } do %>
+  <% if @wrapped.devlog_projects.any? %>
+    <div class="wrapped-page__table-wrap">
+      <table class="space-table wrapped-page__table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Devlogs</th>
+            <th>Your devlog hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @wrapped.devlog_projects.each do |entry| %>
+            <tr>
+              <td><%= link_to entry[:project].title, entry[:project], class: "wrapped-page__link wrapped-page__link--compact" %></td>
+              <td><%= number_with_delimiter(entry[:count]) %></td>
+              <td><%= number_with_precision(entry[:hours], precision: 1) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="wrapped-page__empty">No devlogs yet. Your build story starts with the first update.</p>
+  <% end %>
+<% end %>

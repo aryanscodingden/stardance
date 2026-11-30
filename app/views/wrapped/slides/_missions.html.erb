@@ -1,0 +1,11 @@
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "#{pluralize(number_with_delimiter(@wrapped.missions.size), 'mission')} completed" } do %>
+  <% if @wrapped.missions.any? %>
+    <ul class="wrapped-page__collection-list">
+      <% @wrapped.missions.each do |mission| %>
+        <li class="wrapped-page__collection-item"><strong><%= mission %></strong></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="wrapped-page__empty">No missions completed yet.</p>
+  <% end %>
+<% end %>

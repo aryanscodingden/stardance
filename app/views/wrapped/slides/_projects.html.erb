@@ -1,0 +1,31 @@
+<% intro = "#{pluralize(number_with_delimiter(@wrapped.shipped_projects.size), 'project')}, #{number_with_precision(@wrapped.total_hours, precision: 1)} hours of devlogs, #{pluralize(number_with_delimiter(@wrapped.super_stars.size), 'Super Star')}." %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "What you shipped", intro: } do %>
+  <% if @wrapped.shipped_projects.any? %>
+    <div class="wrapped-page__table-wrap">
+      <table class="space-table wrapped-page__table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Devlog hours</th>
+            <th>Ship stardust</th>
+            <th>Virality</th>
+            <th>Multiplier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @wrapped.shipped_projects.each do |entry| %>
+            <tr>
+              <td><%= link_to entry[:project].title, entry[:project], class: "wrapped-page__link wrapped-page__link--compact" %></td>
+              <td><%= number_with_precision(entry[:hours], precision: 1) %></td>
+              <td><%= number_with_delimiter(entry[:stardust]) %></td>
+              <td><%= entry[:virality].positive? ? number_with_delimiter(entry[:virality]) : "—" %></td>
+              <td><%= entry[:multiplier] ? "#{number_with_precision(entry[:multiplier], precision: 1)}×" : "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="wrapped-page__empty">No shipped projects yet. Your first ship will show up here.</p>
+  <% end %>
+<% end %>

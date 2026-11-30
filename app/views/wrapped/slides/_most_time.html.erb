@@ -1,0 +1,12 @@
+<% entry = @wrapped.most_time_project %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "The project you lived in", intro: "Your most time spent devlogging one project." } do %>
+  <div class="wrapped-page__highlight">
+    <p class="wrapped-page__highlight-label">Most devlog time</p>
+    <h3 class="wrapped-page__highlight-title"><%= link_to entry[:project].title, entry[:project], class: "wrapped-page__link" %></h3>
+    <p class="wrapped-page__highlight-value wrapped-page__highlight-value--blue"><%= number_with_precision(entry[:hours], precision: 1) %><span class="wrapped-page__highlight-unit">hours</span></p>
+    <div class="wrapped-page__highlight-stats">
+      <%= render "wrapped/stat", label: "Devlogs on this project", value: number_with_delimiter(entry[:count]) %>
+      <%= render "wrapped/stat", label: "Share of your devlog time", value: number_to_percentage(entry[:hours] / @wrapped.total_devlog_hours * 100, precision: 0) %>
+    </div>
+  </div>
+<% end %>

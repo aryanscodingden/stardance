@@ -1,0 +1,19 @@
+<%# locals: (slide:, number:, title: nil, intro: nil, variant: nil) -%>
+<%= tag.section class: class_names("wrapped-page__slide", "wrapped-page__slide--#{variant}" => variant),
+                aria: { labelledby: "wrapped-#{slide.dasherize}" },
+                data: { wrapped_slides_target: "slide" },
+                hidden: number != 1 do %>
+  <div class="<%= class_names("wrapped-page__slide-content", "wrapped-page__slide-content--intro" => variant == "intro") %>">
+    <% if title %>
+      <header class="wrapped-page__section-header">
+        <p class="wrapped-page__kicker"><%= format("%02d / %s", number, slide.humanize) %></p>
+        <h2 class="wrapped-page__section-title" id="wrapped-<%= slide.dasherize %>"><%= title %></h2>
+        <% if intro %>
+          <p class="wrapped-page__section-intro"><%= intro %></p>
+        <% end %>
+      </header>
+    <% end %>
+
+    <%= yield %>
+  </div>
+<% end %>

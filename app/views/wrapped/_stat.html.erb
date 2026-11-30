@@ -1,5 +1,4 @@
-<%# locals: (label:, value:) -%>
-<div class="wrapped__stat">
-  <dt class="wrapped__stat-label"><%= label %></dt>
-  <dd class="wrapped__stat-value"><%= value %></dd>
+<div class="wrapped-page__highlight-stat">
+  <span class="wrapped-page__highlight-stat-label"><%= label %></span>
+  <span class="<%= class_names("wrapped-page__highlight-stat-value", "wrapped-page__highlight-stat-value--small": local_assigns[:small]) %>"><%= value %></span>
 </div>

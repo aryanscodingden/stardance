@@ -1,0 +1,35 @@
+<% activity = @wrapped.activity_graph %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Your streak, one square at a time", intro: "Daily coding activity and your Sticky Streak journey through the program." } do %>
+  <div class="wrapped-page__streak-layout">
+    <div class="wrapped-page__highlight-stats wrapped-page__highlight-stats--four">
+      <%= render "wrapped/stat", label: "Current streak", value: pluralize(number_with_delimiter(current_user.current_streak), "day") %>
+      <%= render "wrapped/stat", label: "Longest streak", value: pluralize(number_with_delimiter(current_user.longest_streak), "day") %>
+      <%= render "wrapped/stat", label: "Sticky Streak days", value: number_with_delimiter(@wrapped.sticky_days) %>
+      <%= render "wrapped/stat", label: "Stickers claimed", value: number_with_delimiter(@wrapped.claimed_stickers) %>
+    </div>
+
+    <div class="wrapped-page__activity-panel">
+      <div class="wrapped-page__activity-header">
+        <p class="wrapped-page__activity-title"><%= StreakActivity::CALENDAR_FIRST_MONTH.strftime("%B") %>–<%= StreakActivity::CALENDAR_LAST_MONTH.strftime("%B") %> activity</p>
+        <p class="wrapped-page__activity-summary">
+          <%= pluralize(number_with_delimiter(activity[:active_days]), "active day") %> ·
+          <%= distance_of_time_in_words(activity[:total_seconds]) %> coded
+        </p>
+      </div>
+
+      <%= render "wrapped/activity_graph", activity: %>
+
+      <div class="wrapped-page__activity-legend">
+        <span>Less</span>
+        <% 5.times do |level| %>
+          <span class="wrapped-page__activity-day wrapped-page__activity-day--level-<%= level %>" aria-hidden="true"></span>
+        <% end %>
+        <span>More</span>
+        <span class="wrapped-page__activity-legend-sticky">
+          <span class="wrapped-page__activity-day wrapped-page__activity-day--sticky" aria-hidden="true"></span>
+          Sticky Streak window
+        </span>
+      </div>
+    </div>
+  </div>
+<% end %>

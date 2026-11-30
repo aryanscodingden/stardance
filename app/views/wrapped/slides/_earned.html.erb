@@ -1,0 +1,32 @@
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Every bit of stardust you earned", intro: "Every earned payout, grouped by where it came from." } do %>
+  <% if @wrapped.categories.any? %>
+    <% largest_category = @wrapped.categories.first[:amount] %>
+    <ul class="wrapped-page__breakdown">
+      <% @wrapped.categories.each do |category| %>
+        <li class="wrapped-page__breakdown-row">
+          <span class="wrapped-page__breakdown-label">
+            <span class="wrapped-page__category-dot wrapped-page__category-dot--<%= category[:key] %>" aria-hidden="true"></span>
+            <%= category[:label] %>
+          </span>
+          <%= render "shared/progress_bar",
+                     value: category[:amount],
+                     max: largest_category,
+                     label: category[:label],
+                     class_name: "wrapped-page__breakdown-bar" %>
+          <span class="wrapped-page__breakdown-amount">+<%= number_with_delimiter(category[:amount]) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="wrapped-page__empty">No stardust yet. Ship a project or finish a mission to start your story.</p>
+  <% end %>
+
+  <% if (haul = @wrapped.biggest_haul) %>
+    <div class="wrapped-page__haul">
+      <p class="wrapped-page__haul-kicker">Biggest single earning</p>
+      <p class="wrapped-page__haul-amount"><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %>+<%= number_with_delimiter(haul.amount) %></p>
+      <p class="wrapped-page__haul-source"><%= [ haul.category_label, haul.reason.presence ].compact.join(" · ") %></p>
+      <p class="wrapped-page__haul-date"><%= haul.created_at.strftime("%b %d, %Y") %></p>
+    </div>
+  <% end %>
+<% end %>

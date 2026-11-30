@@ -1,0 +1,14 @@
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "#{pluralize(number_with_delimiter(@wrapped.achievements.size), 'achievement')} collected" } do %>
+  <% if @wrapped.achievements.any? %>
+    <ul class="wrapped-page__collection-list">
+      <% @wrapped.achievements.each do |achievement| %>
+        <li class="wrapped-page__collection-item">
+          <strong><%= achievement[:name] %></strong>
+          <span class="wrapped-page__collection-note"><%= achievement[:date].strftime("%b %d, %Y") %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="wrapped-page__empty">Your collection starts here.</p>
+  <% end %>
+<% end %>

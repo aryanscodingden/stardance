@@ -1,0 +1,13 @@
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Virality wins", intro: "Projects that caught fire beyond the ship payout." } do %>
+  <div class="wrapped-page__virality-grid">
+    <% @wrapped.virality_projects.each do |entry| %>
+      <article class="wrapped-page__virality-card">
+        <p class="wrapped-page__virality-card-label">Virality stardust</p>
+        <p class="wrapped-page__virality-card-value">
+          <%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(entry[:virality]) %>
+        </p>
+        <h3 class="wrapped-page__virality-card-title"><%= link_to entry[:project].title, entry[:project], class: "wrapped-page__link wrapped-page__link--compact" %></h3>
+      </article>
+    <% end %>
+  </div>
+<% end %>

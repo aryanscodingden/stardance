@@ -1,0 +1,13 @@
+<% purchase = @wrapped.biggest_purchase %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Your biggest stardust drop", intro: "The single shop order that cost you the most." } do %>
+  <div class="wrapped-page__highlight">
+    <p class="wrapped-page__highlight-label"><%= purchase.shop_item&.name || "Shop item" %></p>
+    <p class="wrapped-page__highlight-value wrapped-page__highlight-value--yellow"><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(purchase.total_cost_with_modifiers) %></p>
+    <p class="wrapped-page__highlight-note">One memorable treat, funded with your hard-earned stardust.</p>
+    <div class="wrapped-page__highlight-stats wrapped-page__highlight-stats--three">
+      <%= render "wrapped/stat", label: "Quantity", value: purchase.quantity %>
+      <%= render "wrapped/stat", label: "Status", value: purchase.aasm_state.humanize, small: true %>
+      <%= render "wrapped/stat", label: "Ordered", value: purchase.created_at.strftime("%b %d, %Y"), small: true %>
+    </div>
+  </div>
+<% end %>

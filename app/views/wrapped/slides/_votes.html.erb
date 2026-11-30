@@ -1,0 +1,12 @@
+<% verdict = current_user.vote_verdict&.verdict.presence || "neutral" %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "You rated the community" } do %>
+  <div class="wrapped-page__highlight">
+    <p class="wrapped-page__highlight-label">Ratings cast</p>
+    <p class="wrapped-page__highlight-value wrapped-page__highlight-value--blue"><%= number_with_delimiter(current_user.votes.count) %></p>
+    <p class="wrapped-page__highlight-note">Every ship rating you contributed.</p>
+    <div class="wrapped-page__verdict-card">
+      <span class="wrapped-page__highlight-stat-label">Your voter verdict</span>
+      <span class="wrapped-page__verdict wrapped-page__verdict--<%= verdict %>"><%= verdict.humanize %></span>
+    </div>
+  </div>
+<% end %>
