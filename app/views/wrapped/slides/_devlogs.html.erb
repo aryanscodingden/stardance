@@ -1,0 +1,18 @@
+<%# locals: (slide:, number:) -%>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "You showed up and built" } do %>
+  <div class="wrapped-page__highlight">
+    <p class="wrapped-page__highlight-label">Devlogs written</p>
+    <p class="wrapped-page__highlight-value"><%= number_with_delimiter(@wrapped.total_devlogs) %></p>
+    <p class="wrapped-page__highlight-note">Every update you personally posted to document the journey.</p>
+    <div class="wrapped-page__highlight-stats">
+      <div class="wrapped-page__highlight-stat">
+        <span class="wrapped-page__highlight-stat-label">Devlog hours</span>
+        <span class="wrapped-page__highlight-stat-value"><%= number_with_precision(@wrapped.total_devlog_hours, precision: 1) %></span>
+      </div>
+      <div class="wrapped-page__highlight-stat">
+        <span class="wrapped-page__highlight-stat-label">Projects documented</span>
+        <span class="wrapped-page__highlight-stat-value"><%= number_with_delimiter(@wrapped.devlog_projects.size) %></span>
+      </div>
+    </div>
+  </div>
+<% end %>

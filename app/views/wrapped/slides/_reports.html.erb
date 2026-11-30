@@ -1,0 +1,8 @@
+<%# locals: (slide:, number:) -%>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "You helped keep things safe" } do %>
+  <div class="wrapped-page__highlight">
+    <p class="wrapped-page__highlight-label">Reports filed</p>
+    <p class="wrapped-page__highlight-value wrapped-page__highlight-value--lilac"><%= number_with_delimiter(@wrapped.reports_count) %></p>
+    <p class="wrapped-page__highlight-note">Projects you flagged for the review team to inspect.</p>
+  </div>
+<% end %>

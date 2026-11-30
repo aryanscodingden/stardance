@@ -1,0 +1,33 @@
+<%# locals: (slide:, number:) -%>
+<% activity = @wrapped.activity_graph %>
+<% cells = {
+     "Biggest haul" => @wrapped.biggest_haul ? "+#{number_with_delimiter(@wrapped.biggest_haul.amount)}" : "—",
+     "Stardust spent" => number_with_delimiter(@wrapped.total_spent),
+     "Projects shipped" => number_with_delimiter(@wrapped.shipped_projects.size),
+     "Devlog hours" => number_with_precision(@wrapped.total_devlog_hours, precision: 1),
+     "Longest streak" => pluralize(number_with_delimiter(@wrapped.longest_streak), "day"),
+     "Super Stars" => number_with_delimiter(@wrapped.super_stars.size),
+     "Orders placed" => number_with_delimiter(@wrapped.orders.size),
+     "Ratings cast" => number_with_delimiter(@wrapped.votes_cast),
+     "Achievements" => number_with_delimiter(@wrapped.achievements.size),
+     "Missions done" => number_with_delimiter(@wrapped.missions.size)
+   } %>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Your Stardance, in one glance", variant: "finale" } do %>
+  <ul class="wrapped-page__bento">
+    <li class="wrapped-page__bento-cell wrapped-page__bento-cell--feature">
+      <span class="wrapped-page__bento-label">Stardust earned</span>
+      <span class="wrapped-page__bento-value"><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(@wrapped.total_earned) %></span>
+    </li>
+    <% cells.each do |label, value| %>
+      <li class="wrapped-page__bento-cell">
+        <span class="wrapped-page__bento-label"><%= label %></span>
+        <span class="wrapped-page__bento-value"><%= value %></span>
+      </li>
+    <% end %>
+    <li class="wrapped-page__bento-cell wrapped-page__bento-cell--activity">
+      <span class="wrapped-page__bento-label">Daily activity · <%= StreakActivity::CALENDAR_FIRST_MONTH.strftime("%B") %>–<%= StreakActivity::CALENDAR_LAST_MONTH.strftime("%B") %></span>
+      <span class="wrapped-page__activity-summary"><%= pluralize(activity[:active_days], "active day") %> · <%= distance_of_time_in_words(activity[:total_seconds]) %> coded</span>
+      <%= render "wrapped/activity_graph", activity: %>
+    </li>
+  </ul>
+<% end %>

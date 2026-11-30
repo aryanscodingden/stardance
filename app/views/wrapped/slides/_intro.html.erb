@@ -1,0 +1,23 @@
+<%# locals: (slide:, number:) -%>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, variant: "intro" } do %>
+  <p class="wrapped-page__kicker">All time · just for you</p>
+  <h1 class="wrapped-page__title" id="wrapped-intro">Your Stardance <em class="wrapped-page__title-accent">wrapped</em></h1>
+  <p class="wrapped-page__intro">
+    Here's everything you've built, earned, rated and collected, @<%= @wrapped.user.display_name %>.
+  </p>
+  <dl class="wrapped-page__hero-stats">
+    <div class="wrapped-page__hero-stat">
+      <dt>Earned</dt>
+      <dd><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(@wrapped.total_earned) %></dd>
+    </div>
+    <div class="wrapped-page__hero-stat">
+      <dt>Spent</dt>
+      <dd><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(@wrapped.total_spent) %></dd>
+    </div>
+    <div class="wrapped-page__hero-stat">
+      <dt>Balance</dt>
+      <dd><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(@wrapped.balance) %></dd>
+    </div>
+  </dl>
+  <p class="wrapped-page__slide-hint">Use the arrows, dots, or your keyboard's left and right keys to explore.</p>
+<% end %>

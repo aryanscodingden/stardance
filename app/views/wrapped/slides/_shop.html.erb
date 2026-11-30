@@ -1,0 +1,33 @@
+<%# locals: (slide:, number:) -%>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Every order you placed", intro: "#{pluralize(number_with_delimiter(@wrapped.orders.size), 'order')} placed · #{number_with_delimiter(@wrapped.orders_spent)} spent" } do %>
+  <% if @wrapped.orders.any? %>
+    <div class="wrapped-page__table-wrap">
+      <table class="space-table wrapped-page__table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Cost</th>
+            <th>Ordered</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @wrapped.orders.each do |order| %>
+            <tr>
+              <td><%= order.shop_item&.name || "Shop item" %></td>
+              <td><%= order.quantity %></td>
+              <td>
+                <span class="wrapped-page__status wrapped-page__status--<%= order.aasm_state %>"><%= order.aasm_state.humanize %></span>
+              </td>
+              <td><%= stardust_icon(extra_class: "wrapped-page__stardust-icon") %><%= number_with_delimiter(order.total_cost_with_modifiers) %></td>
+              <td class="space-table__muted"><%= order.created_at.strftime("%b %d, %Y") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="wrapped-page__empty">No shop orders yet. Treat yourself to something from the shop.</p>
+  <% end %>
+<% end %>

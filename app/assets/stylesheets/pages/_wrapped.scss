@@ -179,18 +179,6 @@
   margin-bottom: var(--space-l);
 }
 
-.wrapped-page__section-header--with-action {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-m);
-
-  @media (max-width: 700px) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
 .wrapped-page__section-title {
   margin: 0 0 var(--space-xs);
   font-size: var(--font-size-xxxl);

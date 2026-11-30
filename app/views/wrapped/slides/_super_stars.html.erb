@@ -1,0 +1,11 @@
+<%# locals: (slide:, number:) -%>
+<%= render layout: "wrapped/slide", locals: { slide:, number:, title: "Your Super Stars", intro: "Projects that caught the team's eye in a very good way." } do %>
+  <ul class="wrapped-page__collection-list">
+    <% @wrapped.super_stars.each do |project| %>
+      <li class="wrapped-page__collection-item">
+        <%= link_to project.title, project, class: "wrapped-page__link" %>
+        <span class="wrapped-page__collection-note">Super Star · <%= project.marked_fire_at.strftime("%b %d, %Y") %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

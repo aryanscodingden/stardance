@@ -3,6 +3,6 @@ class WrappedController < ApplicationController
     authorize :wrapped
 
     @body_class = "app-layout-page"
-    @wrapped = Wrapped::Summary.new(current_user)
+    @wrapped = User::Wrapped.new(current_user)
   end
 end

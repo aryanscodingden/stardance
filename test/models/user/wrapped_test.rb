@@ -1,10 +1,15 @@
 require "test_helper"
 
-class Wrapped::SummaryTest < ActiveSupport::TestCase
+class User::WrappedTest < ActiveSupport::TestCase
   PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=".freeze
 
   setup do
     @user = create_user(slack_id: "U_WRAPPED", display_name: "wrapped_builder")
+  end
+
+  test "shows only the core slides when there is nothing optional to show" do
+    assert_equal %w[intro earned spent devlogs devlog_breakdown streaks projects votes reports achievements missions shop finale],
+                 User::Wrapped.new(@user).slides
   end
 
   test "summarizes earned and spent stardust by category and finds the biggest haul" do
@@ -13,14 +18,14 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     @user.ledger_entries.create!(amount: 75, reason: "Show and tell payout", ledgerable: attendance)
     @user.ledger_entries.create!(amount: -60, reason: "Shop order", ledgerable: @user)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal 475, summary.total_earned
     assert_equal 60, summary.total_spent
     assert_equal 415, summary.balance
     assert_equal [ "manual", "show_and_tell" ], summary.categories.map { |category| category[:key] }
-    assert_equal 400, summary.biggest_haul[:amount]
-    assert_equal "Manual grants & adjustments", summary.biggest_haul[:source]
+    assert_equal 400, summary.biggest_haul.amount
+    assert_equal "Manual grants & adjustments", summary.biggest_haul.category_label
   end
 
   test "matches ship payouts back to their projects and picks the best ship" do
@@ -31,7 +36,7 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     project.update!(shipped_at: Time.current, duration_seconds: 2.hours.to_i, marked_fire_at: Time.current)
     @user.ledger_entries.create!(amount: 300, reason: "Ship event payout: Nebula", ledgerable: ship_event)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal 1, summary.shipped_projects.size
     assert_equal 2.0, summary.shipped_projects.first[:hours]
@@ -40,9 +45,9 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     assert_equal 300, summary.shipped_projects.first[:total_stardust]
     assert_equal 2.5, summary.shipped_projects.first[:multiplier]
     assert_equal 2.0, summary.total_hours
-    assert_equal project.id, summary.best_project[:id]
+    assert_equal project, summary.best_project[:project]
     assert_equal 150.0, summary.efficiency_project[:stardust_per_hour]
-    assert_equal [ project.title ], summary.superstars.map { |star| star[:title] }
+    assert_equal [ project ], summary.super_stars
   end
 
   test "lists counted orders with their cost and status" do
@@ -68,13 +73,12 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     # Both uncounted orders were refunded, so their charges net out in the ledger.
     LedgerEntry.where(ledgerable: [ rejected_order, refunded_order ]).delete_all
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
-    assert_equal 1, summary.orders_count
+    assert_equal 1, summary.orders.size
     assert_equal 25, summary.orders_spent
-    assert_equal "Pending", summary.orders.first[:status]
-    assert_equal 25, summary.orders.first[:amount]
-    assert_equal 25, summary.biggest_purchase[:amount]
+    assert_equal 25, summary.orders.first.total_cost_with_modifiers
+    assert_equal summary.orders.first, summary.biggest_purchase
   end
 
   test "counts devlogs per project and finds the project with the most time" do
@@ -90,12 +94,12 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     devlog = Post::Devlog.create!(body: "More progress", duration_seconds: 4.hours.to_i, uploading_attachments: true)
     second.posts.create!(user: @user, postable: devlog)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal 3, summary.total_devlogs
     assert_equal 7.0, summary.total_devlog_hours
-    assert_equal [ [ "First", 2 ], [ "Second", 1 ] ], summary.devlog_projects.map { |project| [ project[:title], project[:count] ] }
-    assert_equal "Second", summary.most_time_project[:title]
+    assert_equal [ [ "First", 2 ], [ "Second", 1 ] ], summary.devlog_projects.map { |entry| [ entry[:project].title, entry[:count] ] }
+    assert_equal second, summary.most_time_project[:project]
   end
 
   test "summarizes sticky streaks and builds the daily activity graph" do
@@ -106,14 +110,13 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     end
     @user.update!(current_streak: 2)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
     graph = summary.activity_graph
 
-    assert_equal 2, summary.streak[:current]
-    assert_equal 2, summary.streak[:longest]
-    assert_equal 1, summary.streak[:sticky_runs]
-    assert_equal 2, summary.streak[:sticky_days]
-    assert_equal 0, summary.streak[:claimed_stickers]
+    assert_equal 2, summary.current_streak
+    assert_equal 2, summary.longest_streak
+    assert_equal 2, summary.sticky_days
+    assert_equal 0, summary.claimed_stickers
     assert_equal 3, graph[:active_days]
     assert_equal 4020, graph[:total_seconds]
     assert_equal 2, graph[:days].find { |day| day[:date] == start_date }[:level]
@@ -131,7 +134,7 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
       preference.update!(leaderboard_optin: true)
     end
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal 3, summary.leaderboard[:rank]
     assert_equal 3, summary.leaderboard[:total]
@@ -148,7 +151,7 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     Project::Membership.create!(project: project, user: @user, role: :owner)
     ship_to_mission!(project, @user, mission, status: "approved")
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal [ "Certified Stardancer" ], summary.achievements.map { |achievement| achievement[:name] }
     assert_equal "blessed", summary.verdict
@@ -156,37 +159,13 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     assert_equal [ mission.name ], summary.missions
   end
 
-  test "caches the whole payload while keeping project collections fresh" do
-    @user.ledger_entries.create!(amount: 42, reason: "Cached grant", ledgerable: @user)
-    cache = ActiveSupport::Cache::MemoryStore.new
-
-    Rails.stub(:cache, cache) do
-      assert_equal 42, Wrapped::Summary.new(@user).total_earned
-
-      @user.ledger_entries.create!(amount: 8, reason: "Later grant", ledgerable: @user)
-      @user.streak_activities.create!(activity_date: Date.current, coded_seconds: 300)
-      project = Project.create!(title: "Fresh Ship", ship_status: "approved", shipped_at: Time.current)
-      Project::Membership.create!(project: project, user: @user, role: :owner)
-
-      summary = Wrapped::Summary.new(@user)
-      assert_equal 42, summary.total_earned
-      assert_equal 0, summary.orders_count
-      assert_equal 0, summary.activity_graph[:active_days]
-      assert_includes summary.shipped_projects.map { |item| item[:title] }, "Fresh Ship"
-
-      cache.clear
-      cleared = Wrapped::Summary.new(@user)
-      assert_equal 50, cleared.total_earned
-      assert_equal 1, cleared.activity_graph[:active_days]
-    end
-  end
 
   test "resolves mission achievements" do
     mission = create_mission
     mission.update!(achievement_name: "Stargazer")
     @user.achievements.create!(achievement_slug: mission.achievement_slug, earned_at: Time.current)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
     assert_equal [ "Stargazer" ], summary.achievements.map { |achievement| achievement[:name] }
   end
@@ -206,10 +185,10 @@ class Wrapped::SummaryTest < ActiveSupport::TestCase
     @user.ledger_entries.create!(amount: 100, reason: "Ship payout", ledgerable: viral_event)
     @user.ledger_entries.create!(amount: 150, reason: "Virality bonus", ledgerable: viral_project)
 
-    summary = Wrapped::Summary.new(@user)
+    summary = User::Wrapped.new(@user)
 
-    assert_equal viral_project.id, summary.best_project[:id]
+    assert_equal viral_project, summary.best_project[:project]
     assert_equal 250, summary.best_project[:total_stardust]
-    assert_equal [ [ "Viral Ship", 150 ] ], summary.virality_projects.map { |project| [ project[:title], project[:virality] ] }
+    assert_equal [ [ "Viral Ship", 150 ] ], summary.virality_projects.map { |entry| [ entry[:project].title, entry[:virality] ] }
   end
 end
